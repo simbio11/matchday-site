@@ -687,7 +687,7 @@
 <!-- ?v= 뒤 숫자는 live-data.js를 새로 올릴 때마다 바꿔주세요. 이게 없으면
      브라우저나 기기가 예전에 캐시해둔 옛날 파일을 계속 쓸 수 있어서, 컴퓨터랑
      휴대폰에서 서로 다른 경기 일정이 보이는 원인이 될 수 있어요. -->
-<script src="live-data.js?v=3"></script>
+<script src="live-data.js?v=4"></script>
 <script>
 (function(){
   "use strict";
@@ -696,7 +696,6 @@
   var SPORT_VAR = { soccer:"--soccer", baseball:"--baseball", basketball:"--basketball", volleyball:"--volleyball", esports:"--esports", motorsport:"--motorsport", fighting:"--fighting" };
   var SPORT_ORDER = ["soccer","baseball","basketball","volleyball","esports","motorsport","fighting"];
   var DOW = ["일","월","화","수","목","금","토"];
-  var TODAY_ISO = "2026-09-14";
 
   // ---- Theme toggle ----
   (function initTheme(){
@@ -791,7 +790,11 @@
   }
 
   // ---- State ----
-  var today = new Date(2026, 8, 14);
+  var today = (function(){
+    var kst = new Date(Date.now() + 9 * 3600000);
+    return new Date(kst.getUTCFullYear(), kst.getUTCMonth(), kst.getUTCDate());
+  })();
+  var TODAY_ISO = isoOf(today.getFullYear(), today.getMonth(), today.getDate());
   var wallet = lsGet("matchday_balance", 10000);
   var bets = lsGet("matchday_bets", []);
 

@@ -97,15 +97,32 @@
 
   // ---------------- TheSportsDB 유틸 ----------------
 
+  // TheSportsDB 무료 키("123")는 동시 다발 요청 시 429(Too Many Requests)가 발생하므로
+  // 요청 간 최소 간격을 두고 순차 처리해요.
+  var sportsdbQueue = Promise.resolve();
+  var SPORTSDB_INTERVAL_MS = 400;
+
   function sportsdbFetch(path, params) {
     var qs = new URLSearchParams(params || {}).toString();
     var url = SPORTSDB_BASE + path + (qs ? "?" + qs : "");
-    return fetch(url)
-      .then(function (res) { return res.json(); })
-      .catch(function (e) {
-        console.warn("[live-data] TheSportsDB 요청 실패 (" + url + ")", e);
-        return null;
-      });
+    var job = sportsdbQueue.then(function () {
+      return fetch(url)
+        .then(function (res) {
+          if (!res.ok) {
+            console.warn("[live-data] TheSportsDB HTTP " + res.status + " (" + url + ")");
+            return null;
+          }
+          return res.json();
+        })
+        .catch(function (e) {
+          console.warn("[live-data] TheSportsDB 요청 실패 (" + url + ")", e);
+          return null;
+        });
+    });
+    sportsdbQueue = job.then(function () {
+      return new Promise(function (resolve) { setTimeout(resolve, SPORTSDB_INTERVAL_MS); });
+    });
+    return job;
   }
 
   // TheSportsDB는 날짜(dateEvent)/시간(strTime)을 UTC 기준으로 줘요. 사이트는
